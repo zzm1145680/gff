@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUBG/和平精英工具箱 - Root权限版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PUBG/和平精英工具箱 - Root权限版</h1>
+            <p class="version">版本: v2.1 (Root优化版)</p>
+            <p>作者秋明</p>
+        </header>
+
+        <div class="disclaimer">
+            <h3>重要免责声明</h3>
+            <p>游戏中使用外挂是违反游戏规则的行为，可能导致账号永久封禁。封号了不要找我。</p>
+            <p class="warning-text">⚠️ 仅限技术研究使用，请在合规环境下测试</p>
+        </div>
+
+        <div class="system-tabs">
+            <div class="system-tab active" data-system="assistant">辅助功能</div>
+            <div class="system-tab disabled" data-system="beauty" id="beauty-tab">美化系统</div>
+        </div>
+
+        <!-- 辅助功能系统 -->
+        <div id="assistant-system" class="system-content active">
+            <!-- 步骤1: 授权选择 -->
+            <div id="step1" class="step active">
+                <h2>步骤 1: 选择授权方式</h2>
+                <p>请选择您要使用的授权方式:</p>
+                
+                <div class="auth-option" onclick="selectAuth('root')">
+                    <div class="auth-checkbox checked" id="root-checkbox"></div>
+                    <div>
+                        <h3>Root授权 <span class="recommended-tag">推荐</span></h3>
+                        <p>需要设备已获取root权限 </p>
+                    </div>
+                </div>
+                
+                <div class="auth-option" onclick="selectAuth('shizuku')">
+                    <div class="auth-checkbox" id="shizuku-checkbox"></div>
+                    <div>
+                        <h3>shizuku授权</h3>
+                        <p>需要先连接Shizuku服务，进行授权</p>
+                    </div>
+                </div>
+                
+                <div class="auth-option" onclick="selectAuth('trial')">
+                    <div class="auth-checkbox" id="trial-checkbox"></div>
+                    <div>
+                        <h3>试用模式</h3>
+                        <p>仅可查看功能，无法使用</p>
+                    </div>
+                </div>
+                
+                <div class="auth-tips">
+                    <h4>授权说明:</h4>
+                    <ul>
+                        <li>Root授权: 需要Magisk或SuperSU等root环境</li>
+                        <li>Shizuku授权: 需要先启动Shizuku服务</li>
+                        <li>试用模式: 仅供界面预览</li>
+                    </ul>
+                </div>
+                
+                <button class="btn" onclick="nextStep()" id="next-btn">下一步</button>
+            </div>
+
+            <!-- 步骤2: 内核版本选择与驱动加载 -->
+            <div id="step2" class="step">
+                <h2>步骤 2: <span id="step2-title">Root权限检测</span></h2>
+                
+                <div id="root-check-section" class="root-check">
+                    <p>正在检测Root权限状态...</p>
+                    <div class="loading-bar">
+                        <div class="loading-progress" id="root-check-progress"></div>
+                    </div>
+                    <p>权限状态: <span id="root-status-text" class="status">检测中</span></p>
+                    <button class="btn" onclick="checkRootAccess()" id="retry-root-btn" style="display: none;">重新检测</button>
+                    <div class="retry-tips" id="root-retry-tips" style="display: none;">
+                        <p>💡 Root检测失败可能原因:</p>
+                        <ul>
+                            <li>设备未正确获取Root权限</li>
+                            <li>Magisk/SuperSU未正常工作</li>
+                            <li>权限管理应用阻止了授权请求</li>
+                            <li>系统安全策略限制</li>
+                            <li>或者你的设备根本没有root</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div id="shizuku-check-section" class="shizuku-check" style="display: none;">
+                    <div class="shizuku-guide">
+                        <h3>Shizuku服务连接指南</h3>
+                        <ol>
+                            <li>确保已安装Shizuku应用</li>
+                            <li>启动Shizuku服务</li>
+                            <li>授权工具箱访问权限</li>
+                            <li>点击下方"连接Shizuku"按钮</li>
+                        </ol>
+                        <button class="btn" onclick="checkShizukuConnection()" id="connect-shizuku-btn">连接Shizuku服务</button>
+                    </div>
+                    
+                    <div class="shizuku-status" id="shizuku-status-area" style="display: none;">
+                        <p>连接状态: <span id="shizuku-status-text" class="status">等待连接</span></p>
+                        <div class="loading-bar">
+                            <div class="loading-progress" id="shizuku-check-progress"></div>
+                        </div>
+                        <button class="btn" onclick="checkShizukuConnection()" id="retry-shizuku-btn" style="display: none;">重新连接</button>
+                    </div>
+                    
+                    <div id="shizuku-not-connected" class="alert-box" style="display: none;">
+                        <p>Shizuku服务未连接，请先启动Shizuku服务并授权。</p>
+                    </div>
+                </div>
+                
+                <div id="kernel-selection-section" style="display: none;">
+                    <h3>选择内核版本</h3>
+                    <p>请选择您手机的内核版本(请在本机系统中查看内核版本，选错内核版本将无法使用或者出现卡顿闪退现象):</p>
+                    
+                    <div class="kernel-option" onclick="selectKernelVersion(this, '3.x')">
+                        <div class="kernel-checkbox" id="kernel-3-checkbox"></div>
+                        <div class="kernel-info">
+                            <div class="kernel-version">3.x 系列内核</div>
+                            <div class="kernel-desc">适用于较旧的Android设备</div>
+                        </div>
+                    </div>
+                    
+                    <div class="kernel-option" onclick="selectKernelVersion(this, '4.x')">
+                        <div class="kernel-checkbox" id="kernel-4-checkbox"></div>
+                        <div class="kernel-info">
+                            <div class="kernel-version">4.x 系列内核</div>
+                            <div class="kernel-desc">主流稳定版本，兼容性最佳</div>
+                        </div>
+                    </div>
+                    
+                    <div class="kernel-option" onclick="selectKernelVersion(this, '5.x')">
+                        <div class="kernel-checkbox" id="kernel-5-checkbox"></div>
+                        <div class="kernel-info">
+                            <div class="kernel-version">5.x 系列内核</div>
+                            <div class="kernel-desc">较新内核版本，性能优化</div>
+                        </div>
+                    </div>
+                    
+                    <div class="kernel-option" onclick="selectKernelVersion(this, '6.x')">
+                        <div class="kernel-checkbox" id="kernel-6-checkbox"></div>
+                        <div class="kernel-info">
+                            <div class="kernel-version">6.x 系列内核</div>
+                            <div class="kernel-desc">最新内核版本，安全增强</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="driver-loading-section" class="driver-loading" style="display: none;">
+                    <h3>驱动加载状态</h3>
+                    <p>内核版本: <span id="selected-kernel-version"></span></p>
+                    <p>驱动状态: <span id="driver-status-text">等待加载</span></p>
+                    <button class="btn" onclick="loadKernelDriver()">加载内核驱动</button>
+                    <div class="loading-bar">
+                        <div class="loading-progress" id="driver-progress"></div>
+                    </div>
+                </div>
+                
+                <div id="process-selection-section" style="display: none;">
+                    <h3>选择游戏进程</h3>
+                    <div class="process-list">
+                        <div class="process-item" onclick="selectProcess(this, 'com.tencent.tmgp.pubgmhd')">
+                            PUBG Mobile HD (com.tencent.tmgp.pubgmhd)
+                        </div>
+                        <div class="process-item" onclick="selectProcess(this, 'com.tencent.tmgp.pubgm')">
+                            PUBG Mobile (com.tencent.tmgp.pubgm)
+                        </div>
+                        <div class="process-item" onclick="selectProcess(this, 'com.pubg.krmobile')">
+                            PUBG Mobile KR (com.pubg.krmobile)
+                        </div>
+                        <div class="process-item" onclick="selectProcess(this, 'com.rekoo.pubgm')">
+                            PUBG Mobile Global (com.rekoo.pubgm)
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="memory-warning" class="memory-warning" style="display: none;">
+                    <h3>内存功能警告</h3>
+                    <p>内存修改功能需要额外的权限，可能增加检测风险。</p>
+                    <button class="btn" onclick="enableMemoryFeatures()">确定使用内存功能</button>
+                </div>
+                
+                <button class="btn" onclick="prevStep()">上一步</button>
+                <button class="btn" onclick="nextStep()" id="next-btn-2" disabled>下一步</button>
+            </div>
+
+            <!-- 步骤3: 功能选择 -->
+            <div id="step3" class="step">
+                <h2>步骤 3: 选择辅助功能</h2>
+                <p>请选择要启用的辅助功能:</p>
+                
+                <div id="trial-alert" class="alert-box" style="display: none;">
+                    <p>试用模式仅可查看功能，无法使用。请使用Root或SHIZUKU授权以启用完整功能。</p>
+                </div>
+                
+                <div class="feature-group">
+                    <div class="feature-group-title">基础功能</div>
+                    
+                    <div class="feature-item" id="aimbot-item">
+                        <input type="checkbox" id="aimbot" onchange="updateFeatureStatus()">
+                        <label for="aimbot">自瞄功能 (启动)</label>
+                        <div class="slider-container" style="display: none;" id="aimbot-slider">
+                            <label for="aim-sensitivity">自瞄灵敏度: <span id="aim-sensitivity-value">50</span>%</label>
+                            <input type="range" id="aim-sensitivity" class="slider" min="1" max="100" value="50" oninput="updateAimSensitivity(this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item" id="wallhack-item">
+                        <input type="checkbox" id="wallhack" onchange="updateFeatureStatus()">
+                        <label for="wallhack">透视功能 (启动)</label>
+                        <div class="slider-container" style="display: none;" id="wallhack-slider">
+                            <label for="wallhack-distance">透视距离: <span id="wallhack-distance-value">300</span>米</label>
+                            <input type="range" id="wallhack-distance" class="slider" min="50" max="1000" value="300" oninput="updateWallhackDistance(this.value)">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feature-group">
+                    <div class="feature-group-title">高级内存功能</div>
+                    
+                    <div class="feature-item memory-feature" id="norecoil-item">
+                        <input type="checkbox" id="norecoil" onchange="updateFeatureStatus()">
+                        <label for="norecoil">无后坐力 <span class="memory-tag">内存</span></label>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="bullettrack-item">
+                        <input type="checkbox" id="bullettrack" onchange="updateFeatureStatus()">
+                        <label for="bullettrack">子弹追踪 <span class="memory-tag">内存</span></label>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="antiban-item">
+                        <input type="checkbox" id="antiban" onchange="updateFeatureStatus()">
+                        <label for="antiban">反检测系统 <span class="memory-tag">内存</span></label>
+                        <div class="slider-container" style="display: none;" id="antiban-slider">
+                            <label for="antiban-level">防护等级: <span id="antiban-level-value">中</span></label>
+                            <select id="antiban-level" onchange="updateAntibanLevel(this.value)">
+                                <option value="low">低级</option>
+                                <option value="medium" selected>中级</option>
+                                <option value="high">高级</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="esp-item">
+                        <input type="checkbox" id="esp" onchange="updateFeatureStatus()">
+                        <label for="esp">高级ESP透视 <span class="memory-tag">内存</span></label>
+                        <div class="slider-container" style="display: none;" id="esp-slider">
+                            <label for="esp-distance">透视距离: <span id="esp-distance-value">500</span>米</label>
+                            <input type="range" id="esp-distance" class="slider" min="100" max="1000" value="500" oninput="updateEspDistance(this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="aimassist-item">
+                        <input type="checkbox" id="aimassist" onchange="updateFeatureStatus()">
+                        <label for="aimassist">智能自瞄 <span class="memory-tag">内存</span></label>
+                        <div class="slider-container" style="display: none;" id="aimassist-slider">
+                            <label for="aimassist-strength">自瞄强度: <span id="aimassist-strength-value">70</span>%</label>
+                            <input type="range" id="aimassist-strength" class="slider" min="1" max="100" value="70" oninput="updateAimassistStrength(this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="radar-item">
+                        <input type="checkbox" id="radar" onchange="updateFeatureStatus()">
+                        <label for="radar">雷达透视 <span class="memory-tag">内存</span></label>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="itemglow-item">
+                        <input type="checkbox" id="itemglow" onchange="updateFeatureStatus()">
+                        <label for="itemglow">物品高亮 <span class="memory-tag">内存</span></label>
+                        <div class="slider-container" style="display: none;" id="itemglow-slider">
+                            <label for="itemglow-color">高亮颜色: </label>
+                            <select id="itemglow-color" onchange="updateItemGlowColor(this.value)">
+                                <option value="red">红色</option>
+                                <option value="blue">蓝色</option>
+                                <option value="green">绿色</option>
+                                <option value="yellow">黄色</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="nofog-item">
+                        <input type="checkbox" id="nofog" onchange="updateFeatureStatus()">
+                        <label for="nofog">移除辐射区迷雾 <span class="memory-tag">内存</span></label>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="speedhack-item">
+                        <input type="checkbox" id="speedhack" onchange="updateFeatureStatus()">
+                        <label for="speedhack">移动加速 <span class="memory-tag">内存</span></label>
+                        <div class="slider-container" style="display: none;" id="speedhack-slider">
+                            <label for="speedhack-multiplier">加速倍数: <span id="speedhack-multiplier-value">1.5</span>x</label>
+                            <input type="range" id="speedhack-multiplier" class="slider" min="1" max="3" step="0.1" value="1.5" oninput="updateSpeedhackMultiplier(this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="fov-item">
+                        <input type="checkbox" id="fov" onchange="updateFeatureStatus()">
+                        <label for="fov">广角视野 <span class="memory-tag">内存</span></label>
+                        <div class="slider-container" style="display: none;" id="fov-slider">
+                            <label for="fov-value">视野角度: <span id="fov-value-text">90</span>度</label>
+                            <input type="range" id="fov-value" class="slider" min="60" max="120" value="90" oninput="updateFovValue(this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="fps-item">
+                        <input type="checkbox" id="fps" onchange="updateFeatureStatus()">
+                        <label for="fps">强行开启120帧 <span class="memory-tag">内存</span></label>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="fly-item">
+                        <input type="checkbox" id="fly" onchange="updateFeatureStatus()">
+                        <label for="fly">飞行模式 <span class="memory-tag">内存</span></label>
+                    </div>
+                    
+                    <div class="feature-item memory-feature" id="vehicleinv-item">
+                        <input type="checkbox" id="vehicleinv" onchange="updateFeatureStatus()">
+                        <label for="vehicleinv">车辆无敌 <span class="memory-tag">内存</span></label>
+                    </div>
+                </div>
+                
+                <div class="protection-section">
+                    <div class="protection-title">防封专区</div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="behavior" onchange="updateFeatureStatus()">
+                        <label for="behavior">行为模式伪装 <span class="protection-tag">防封</span></label>
+                    </div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="signature" onchange="updateFeatureStatus()">
+                        <label for="signature">签名混淆 <span class="protection-tag">防封</span></label>
+                    </div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="memoryrandom" onchange="updateFeatureStatus()">
+                        <label for="memoryrandom">内存随机化 <span class="protection-tag">防封</span></label>
+                    </div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="processhide" onchange="updateFeatureStatus()">
+                        <label for="processhide">进程隐藏 <span class="protection-tag">防封</span></label>
+                    </div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="apicall" onchange="updateFeatureStatus()">
+                        <label for="apicall">API调用伪装 <span class="protection-tag">防封</span></label>
+                    </div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="operationrandom" onchange="updateFeatureStatus()">
+                        <label for="operationrandom">操作模式随机化 <span class="protection-tag">防封</span></label>
+                    </div>
+                    
+                    <div class="protection-feature">
+                        <input type="checkbox" id="delayinject" onchange="updateFeatureStatus()">
+                        <label for="delayinject">延迟注入 <span class="protection-tag">防封</span></label>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="prevStep()">上一步</button>
+                <button class="btn" onclick="nextStep()" id="next-btn-3" disabled>下一步</button>
+            </div>
+
+            <!-- 步骤4: 激活状态 -->
+            <div id="step4" class="step">
+                <h2>步骤 4: 激活状态</h2>
+                <p>当前激活的功能:</p>
+                
+                <div id="active-features-list" class="feature-group">
+                    <!-- 激活的功能将在这里显示 -->
+                </div>
+                
+                <div class="driver-loading">
+                    <h3>激活进度</h3>
+                    <p>状态: <span id="activation-status-text">等待激活</span></p>
+                    <button class="btn" onclick="activateFeatures()" id="activate-btn">激活功能</button>
+                    <div class="loading-bar">
+                        <div class="loading-progress" id="activation-progress"></div>
+                    </div>
+                </div>
+                
+                <div id="activation-result" style="display: none;">
+                    <h3 class="activation-success">激活成功!</h3>
+                    <p>所有选定的功能已成功激活。</p>
+                </div>
+                
+                <button class="btn" onclick="prevStep()">上一步</button>
+                <button class="btn btn-danger" onclick="closeAllFeatures()" id="close-btn" style="display: none;">关闭所有功能</button>
+                <button class="btn" onclick="finishActivation()" id="finish-btn" style="display: none;">完成</button>
+            </div>
+        </div>
+
+        <!-- 美化系统 -->
+        <div id="beauty-system" class="system-content">
+            <div class="auth-required" id="beauty-auth-required">
+                <h3>需要授权</h3>
+                <p>请先在辅助功能系统中完成Root或Shizuku授权，才能使用美化系统功能。</p>
+                <button class="btn" onclick="switchToAssistant()">前往授权</button>
+            </div>
+            
+            <div id="beauty-content" style="display: none;">
+                <!-- 美化系统内容保持不变 -->
+                <div class="beauty-tabs">
+                    <div class="beauty-tab active" data-beauty="weapon">武器皮肤</div>
+                    <div class="beauty-tab" data-beauty="vehicle">载具皮肤</div>
+                    <div class="beauty-tab" data-beauty="backpack">背包皮肤</div>
+                    <div class="beauty-tab" data-beauty="parachute">降落伞皮肤</div>
+                </div>
+
+                <!-- 武器皮肤内容 -->
+                <div id="weapon-content" class="beauty-content active">
+                    <div class="selection-panel">
+                        <div class="weapon-selection">
+                            <h4>武器选择</h4>
+                            <div class="categories">
+                                <div class="category active" data-category="assault">突击步枪</div>
+                                <div class="category" data-category="sniper">狙击枪</div>
+                                <div class="category" data-category="smg">冲锋枪</div>
+                                <div class="category" data-category="lmg">机枪</div>
+                                <div class="category" data-category="pistol">手枪</div>
+                                <div class="category" data-category="shotgun">霰弹枪</div>
+                                <div class="category" data-category="special">特殊武器</div>
+                            </div>
+                            <div class="item-list" id="weapon-list">
+                                <!-- 武器列表将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        <div class="skin-selection">
+                            <h4>皮肤选择</h4>
+                            <div class="skin-types">
+                                <div class="type active" data-type="basic">基础</div>
+                                <div class="type" data-type="camouflage">迷彩</div>
+                                <div class="type" data-type="rare">稀有</div>
+                                <div class="type" data-type="theme">主题</div>
+                                <div class="type" data-type="effect">特效</div>
+                                <div class="type" data-type="festival">节日</div>
+                            </div>
+                            <div class="skin-grid" id="weapon-skin-grid">
+                                <!-- 武器皮肤将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-purple" onclick="activateSkin('weapon')">激活皮肤 </button>
+                        <button class="btn" onclick="resetSkin('weapon')">重置</button>
+                    </div>
+                    <div class="activation-status">
+                        <p id="weapon-skin-status">当前未激活任何武器皮肤</p>
+                    </div>
+                </div>
+
+                <!-- 载具皮肤内容 -->
+                <div id="vehicle-content" class="beauty-content">
+                    <div class="selection-panel">
+                        <div class="vehicle-selection">
+                            <h4>载具选择</h4>
+                            <div class="categories">
+                                <div class="category active" data-category="land">陆地载具</div>
+                                <div class="category" data-category="water">水上载具</div>
+                                <div class="category" data-category="air">空中载具</div>
+                            </div>
+                            <div class="item-list">
+                                <div class="item selected" data-vehicle="dacia">
+                                    <div class="item-name">达契亚轿车</div>
+                                    <div class="item-desc">4座，中等速度</div>
+                                </div>
+                                <div class="item" data-vehicle="uaz">
+                                    <div class="item-name">UAZ吉普</div>
+                                    <div class="item-desc">4座，高耐久</div>
+                                </div>
+                                <div class="item" data-vehicle="motorcycle">
+                                    <div class="item-name">摩托车</div>
+                                    <div class="item-desc">2座，高速度</div>
+                                </div>
+                                <div class="item" data-vehicle="pickup">
+                                    <div class="item-name">皮卡</div>
+                                    <div class="item-desc">4座，中等速度</div>
+                                </div>
+                                <div class="item" data-vehicle="buggy">
+                                    <div class="item-name">越野车</div>
+                                    <div class="item-desc">2座，高机动性</div>
+                                </div>
+                                <div class="item" data-vehicle="boat">
+                                    <div class="item-name">快艇</div>
+                                    <div class="item-desc">水上载具</div>
+                                </div>
+                                <div class="item" data-vehicle="helicopter">
+                                    <div class="item-name">直升机</div>
+                                    <div class="item-desc">空中载具</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skin-selection">
+                            <h4>皮肤选择</h4>
+                            <div class="skin-types">
+                                <div class="type active" data-type="basic">基础</div>
+                                <div class="type" data-type="camouflage">迷彩</div>
+                                <div class="type" data-type="racing">赛车</div>
+                                <div class="type" data-type="luxury">豪华</div>
+                                <div class="type" data-type="special">特殊</div>
+                            </div>
+                            <div class="skin-grid">
+                                <div class="skin-item selected">
+                                    <div class="skin-preview">默认皮肤</div>
+                                    <div class="skin-name">默认</div>
+                                    <div class="skin-desc">基础外观</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">黄金皮肤</div>
+                                    <div class="skin-name">黄金</div>
+                                    <div class="skin-desc">稀有度: 史诗</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">火焰皮肤</div>
+                                    <div class="skin-name">火焰</div>
+                                    <div class="skin-desc">动态火焰效果</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">碳纤维皮肤</div>
+                                    <div class="skin-name">碳纤维</div>
+                                    <div class="skin-desc">轻量化材质</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">迷彩皮肤</div>
+                                    <div class="skin-name">丛林迷彩</div>
+                                    <div class="skin-desc">隐蔽性增强</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">赛车皮肤</div>
+                                    <div class="skin-name">赛道版</div>
+                                    <div class="skin-desc">速度感十足</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-purple" onclick="activateSkin('vehicle')">激活皮肤 </button>
+                        <button class="btn" onclick="resetSkin('vehicle')">重置</button>
+                    </div>
+                    <div class="activation-status">
+                        <p id="vehicle-skin-status">当前未激活任何载具皮肤</p>
+                    </div>
+                </div>
+
+                <!-- 背包皮肤内容 -->
+                <div id="backpack-content" class="beauty-content">
+                    <div class="selection-panel">
+                        <div class="backpack-selection">
+                            <h4>背包选择</h4>
+                            <div class="categories">
+                                <div class="category active" data-category="level1">一级包</div>
+                                <div class="category" data-category="level2">二级包</div>
+                                <div class="category" data-category="level3">三级包</div>
+                                <div class="category" data-category="special">特殊包</div>
+                            </div>
+                            <div class="item-list">
+                                <div class="item selected" data-backpack="level1">
+                                    <div class="item-name">一级背包</div>
+                                    <div class="item-desc">容量: 150</div>
+                                </div>
+                                <div class="item" data-backpack="level2">
+                                    <div class="item-name">二级背包</div>
+                                    <div class="item-desc">容量: 200</div>
+                                </div>
+                                <div class="item" data-backpack="level3">
+                                    <div class="item-name">三级背包</div>
+                                    <div class="item-desc">容量: 250</div>
+                                </div>
+                                <div class="item" data-backpack="tactical">
+                                    <div class="item-name">战术背包</div>
+                                    <div class="item-desc">特殊外观</div>
+                                </div>
+                                <div class="item" data-backpack="military">
+                                    <div class="item-name">军用背包</div>
+                                    <div class="item-desc">迷彩外观</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skin-selection">
+                            <h4>皮肤选择</h4>
+                            <div class="skin-types">
+                                <div class="type active" data-type="basic">基础</div>
+                                <div class="type" data-type="camouflage">迷彩</div>
+                                <div class="type" data-type="colorful">彩色</div>
+                                <div class="type" data-type="special">特殊</div>
+                                <div class="type" data-type="season">赛季</div>
+                            </div>
+                            <div class="skin-grid">
+                                <div class="skin-item selected">
+                                    <div class="skin-preview">默认皮肤</div>
+                                    <div class="skin-name">默认</div>
+                                    <div class="skin-desc">基础外观</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">迷彩皮肤</div>
+                                    <div class="skin-name">丛林迷彩</div>
+                                    <div class="skin-desc">隐蔽性增强</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">雪地皮肤</div>
+                                    <div class="skin-name">雪地迷彩</div>
+                                    <div class="skin-desc">雪地专用</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">沙漠皮肤</div>
+                                    <div class="skin-name">沙漠迷彩</div>
+                                    <div class="skin-desc">沙漠专用</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">彩虹皮肤</div>
+                                    <div class="skin-name">彩虹</div>
+                                    <div class="skin-desc">七彩渐变</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">黄金皮肤</div>
+                                    <div class="skin-name">黄金</div>
+                                    <div class="skin-desc">稀有度: 史诗</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">赛季1皮肤</div>
+                                    <div class="skin-name">赛季1</div>
+                                    <div class="skin-desc">第一赛季专属</div>
+                                </div>
+                                <div class="skin-item">
+                                    <div class="skin-preview">赛季2皮肤</div>
+                                    <div class="skin-name">赛季2</div>
+                                    <div class="skin-desc">第二赛季专属</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-purple" onclick="activateSkin('backpack')">激活皮肤 </button>
+                        <button class="btn" onclick="resetSkin('backpack')">重置</button>
+                    </div>
+                    <div class="activation-status">
+                        <p id="backpack-skin-status">当前未激活任何背包皮肤</p>
+                    </div>
+                </div>
+
+                <!-- 降落伞皮肤内容 -->
+                <div id="parachute-content" class="beauty-content">
+                    <div class="skin-selection">
+                        <h4>降落伞皮肤选择</h4>
+                        <div class="skin-types">
+                            <div class="type active" data-type="solid">纯色</div>
+                            <div class="type" data-type="pattern">图案</div>
+                            <div class="type" data-type="special">特殊</div>
+                            <div class="type" data-type="season">赛季</div>
+                            <div class="type" data-type="collab">联名</div>
+                        </div>
+                        <div class="skin-grid">
+                            <div class="skin-item selected">
+                                <div class="skin-preview">默认皮肤</div>
+                                <div class="skin-name">默认</div>
+                                <div class="skin-desc">基础外观</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">彩虹皮肤</div>
+                                <div class="skin-name">彩虹</div>
+                                <div class="skin-desc">七彩渐变效果</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">赛季1皮肤</div>
+                                <div class="skin-name">赛季1</div>
+                                <div class="skin-desc">第一赛季专属</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">耐克联名</div>
+                                <div class="skin-name">耐克联名</div>
+                                <div class="skin-desc">品牌合作限定</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">火焰皮肤</div>
+                                <div class="skin-name">火焰</div>
+                                <div class="skin-desc">动态火焰效果</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">星空皮肤</div>
+                                <div class="skin-name">星空</div>
+                                <div class="skin-desc">夜空效果</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">像素皮肤</div>
+                                <div class="skin-name">像素</div>
+                                <div class="skin-desc">8-bit风格</div>
+                            </div>
+                            <div class="skin-item">
+                                <div class="skin-preview">龙纹皮肤</div>
+                                <div class="skin-name">龙纹</div>
+                                <div class="skin-desc">中国风主题</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-purple" onclick="activateSkin('parachute')">激活皮肤 </button>
+                        <button class="btn" onclick="resetSkin('parachute')">重置</button>
+                    </div>
+                    <div class="activation-status">
+                        <p id="parachute-skin-status">当前未激活任何降落伞皮肤</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
